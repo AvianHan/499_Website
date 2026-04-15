@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>499 — Empowering Decentralized Collaboration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Barlow',sans-serif;background:#0A0A0A;color:#fff;overflow-x:hidden}
+:root{
+  --lime:#CCFF00;--lime-d:#B4E000;
+  --blue:#6BAFE8;--blue-d:#4E96D4;
+  --black:#0A0A0A;--black2:#111;
+  --lavender:#C8BBEF;--salmon:#F0A090;
+  --gray:#888;--border:rgba(255,255,255,.08);
+  --nav-h:56px
+}
+
+/* ── SCROLL REVEAL ── */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s cubic-bezier(.22,.61,.36,1),transform .7s cubic-bezier(.22,.61,.36,1)}
+.reveal.v{opacity:1;transform:none}
+.rl{transform:translateX(-28px)}.rr{transform:translateX(28px)}
+.rl.v,.rr.v{transform:none;opacity:1}
+.stg>*{opacity:0;transform:translateY(18px);transition:opacity .55s cubic-bezier(.22,.61,.36,1),transform .55s cubic-bezier(.22,.61,.36,1)}
+.stg.v>*{opacity:1;transform:none}
+.stg.v>*:nth-child(1){transition-delay:.04s}.stg.v>*:nth-child(2){transition-delay:.08s}
+.stg.v>*:nth-child(3){transition-delay:.12s}.stg.v>*:nth-child(4){transition-delay:.16s}
+.stg.v>*:nth-child(5){transition-delay:.20s}.stg.v>*:nth-child(6){transition-delay:.24s}
+.stg.v>*:nth-child(7){transition-delay:.28s}.stg.v>*:nth-child(n+8){transition-delay:.32s}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;height:var(--nav-h);background:rgba(10,10,10,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 40px;transition:background .3s}
+nav.sc{background:rgba(10,10,10,.98)}
+.nlogo{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:24px;letter-spacing:.04em;color:#fff;text-decoration:none}
+.nlogo em{color:var(--lime);font-style:normal}
+.nlinks{display:flex;align-items:center;gap:36px;list-style:none}
+.nlinks a{font-family:'IBM Plex Mono',monospace;font-size:10.5px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.45);text-decoration:none;transition:color .2s}
+.nlinks a:hover{color:var(--lime)}
+.nright{display:flex;align-items:center;gap:12px}
+.nglobe{width:34px;height:34px;border:1px solid rgba(255,255,255,.18);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:border-color .2s}
+.nglobe:hover{border-color:var(--lime)}
+.ncta{font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:#000;background:var(--lime);border:none;padding:9px 20px;cursor:pointer;transition:background .2s;white-space:nowrap}
+.ncta:hover{background:var(--lime-d)}
+.hbg{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:4px}
+.hbg span{display:block;width:24px;height:1.5px;background:#fff;transition:transform .3s,opacity .3s;transform-origin:center}
+.hbg.o span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
+.hbg.o span:nth-child(2){opacity:0}
+.hbg.o span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
+.mmenu{position:fixed;top:var(--nav-h);left:0;right:0;background:rgba(10,10,10,.97);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);z-index:199;padding:28px 32px 36px;flex-direction:column;opacity:0;transform:translateY(-6px);transition:opacity .25s,transform .25s;pointer-events:none;display:none}
+.mmenu.o{display:flex;opacity:1;transform:none;pointer-events:all}
+.mmenu a{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:28px;letter-spacing:.04em;text-transform:uppercase;color:rgba(255,255,255,.65);text-decoration:none;padding:13px 0;border-bottom:1px solid var(--border);transition:color .2s}
+.mmenu a:hover,.mmenu a:focus{color:var(--lime)}
+.mcta{margin-top:20px!important;font-family:'IBM Plex Mono',monospace!important;font-size:12px!important;font-weight:500!important;letter-spacing:.1em!important;text-transform:uppercase!important;color:#000!important;background:var(--lime)!important;padding:13px 26px!important;border:none!important;border-bottom:none!important;align-self:flex-start;display:inline-block;transition:background .2s!important}
+.mcta:hover{background:var(--lime-d)!important;color:#000!important}
+
+/* ── HERO ── */
+.hero{padding-top:var(--nav-h);background:var(--lime);min-height:100vh;position:relative;overflow:hidden;display:flex}
+.hero-in{position:relative;padding:60px 48px 52px;display:flex;flex-direction:column;min-height:calc(100vh - var(--nav-h));width:100%}
+.hblue{position:absolute;top:0;right:0;width:43%;height:50%;background:var(--blue);clip-path:polygon(16% 0,100% 0,100% 100%,0 100%);z-index:0}
+.hblue2{position:absolute;top:50%;right:0;width:24%;height:20%;background:var(--blue-d);z-index:0}
+.hhead{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:clamp(40px,6.5vw,88px);line-height:.92;letter-spacing:-.01em;text-transform:uppercase;color:var(--black);position:relative;z-index:2;max-width:58%;margin-top:12px}
+.hfoot{margin-top:auto;position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
+.htag{font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:rgba(0,0,0,.55)}
+.hsub{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:rgba(0,0,0,.72);margin:6px 0 4px}
+.hbtn{display:inline-flex;align-items:center;gap:10px;font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--black);text-decoration:none;border:1.5px solid rgba(0,0,0,.45);padding:11px 22px;transition:background .2s,color .2s,border-color .2s;margin-top:10px}
+.hbtn:hover{background:#000;color:var(--lime);border-color:#000}
+.hbtn svg,.emp-cta svg{transition:transform .2s}
+.hbtn:hover svg,.emp-cta:hover svg{transform:translateX(4px)}
+.hcnt{text-align:right;flex-shrink:0}
+.hcnum{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:62px;line-height:1;color:var(--black)}
+.hcnum sup{font-size:30px;font-weight:700;vertical-align:super;opacity:.42}
+.hclbl{font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:rgba(0,0,0,.48)}
+
+/* ── STATS BAR ── */
+.sbar{background:var(--black2);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr)}
+.si{padding:24px 0;text-align:center;border-right:1px solid var(--border)}
+.si:last-child{border-right:none}
+.sn{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:32px;color:var(--lime);line-height:1}
+.sl{font-family:'IBM Plex Mono',monospace;font-size:9px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.28);margin-top:5px}
+
+/* ── PARTNERS ── */
+.partners{background:var(--black);padding:72px 48px 56px;border-top:1px solid var(--border)}
+.spre{font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--gray);margin-bottom:5px}
+.stit{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:clamp(26px,4vw,50px);letter-spacing:.02em;text-transform:uppercase}
+.pnote{font-family:'Barlow',sans-serif;font-size:13.5px;line-height:1.75;color:rgba(255,255,255,.38);max-width:640px;margin:16px 0 34px}
+.ptags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:44px}
+.ptag{font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--lime);border:1px solid rgba(204,255,0,.28);padding:6px 14px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));border-top:1px solid var(--border);border-left:1px solid var(--border)}
+.pcell{border-right:1px solid var(--border);border-bottom:1px solid var(--border);height:72px;display:flex;align-items:center;justify-content:center;padding:0 14px;transition:background .2s;position:relative;overflow:hidden}
+.pcell:hover{background:rgba(255,255,255,.04)}
+.pcell img{max-width:110px;max-height:36px;object-fit:contain;filter:brightness(0) invert(1);opacity:.35;transition:opacity .2s}
+.pcell:hover img{opacity:.85}
+.pcell .pfallback{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.3);transition:color .2s;text-align:center}
+.pcell:hover .pfallback{color:rgba(255,255,255,.8)}
+
+/* ── EVENTS ── */
+.events{background:var(--lime);padding:80px 48px 0;color:var(--black)}
+.etop{display:flex;align-items:flex-start;justify-content:space-between;gap:32px;margin-bottom:52px}
+.etit{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:clamp(48px,7vw,86px);line-height:.9;text-transform:uppercase}
+.emets{display:flex;flex-direction:column;gap:6px;min-width:220px;align-self:center}
+.emrow{display:flex;align-items:center;gap:10px;justify-content:flex-end}
+.emval{font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:500;white-space:nowrap;min-width:44px;text-align:right}
+.embar{height:24px;background:var(--black);display:flex;align-items:center;justify-content:flex-end;padding-right:10px}
+.embar span{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;color:var(--lime)}
+.mw1{width:210px}.mw2{width:175px}.mw3{width:138px}.mw4{width:98px}.mw5{width:62px}
+.etabs{display:flex;gap:3px}
+.tabx{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;letter-spacing:.1em;text-transform:uppercase;padding:11px 28px;border:none;cursor:pointer;opacity:.4;transition:opacity .2s}
+.tabx.act{opacity:1}
+.ts{background:var(--blue);color:#000}.th{background:var(--salmon);color:#000}.tr{background:#000;color:var(--lime)}
+.elist{border-top:1.5px solid rgba(0,0,0,.14)}
+.erow{display:grid;grid-template-columns:130px 1fr 145px;align-items:center;gap:20px;padding:18px 0;border-bottom:1px solid rgba(0,0,0,.1);cursor:pointer;transition:padding-left .15s,background .15s}
+.erow:hover{background:rgba(0,0,0,.05);padding-left:12px}
+.edate{font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:rgba(0,0,0,.42)}
+.ename{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:19px;letter-spacing:.02em;text-transform:uppercase;color:#000}
+.ebadge{font-family:'IBM Plex Mono',monospace;font-size:9px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;padding:5px 12px;border:1px solid rgba(0,0,0,.22);color:rgba(0,0,0,.48);justify-self:end}
+
+/* ── SPEAKERS ── */
+.speakers{background:#0d0d0d;padding:80px 48px}
+.shead{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:38px}
+.sbig{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:46px;color:var(--lime);line-height:1}
+.slbl{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--gray);margin-top:4px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:4px}
+.scard{aspect-ratio:1;position:relative;background:#1a1a1a;overflow:hidden;cursor:pointer;transition:transform .2s}
+.scard:hover{transform:scale(1.05);z-index:2}
+.scard img{width:100%;height:100%;object-fit:cover;filter:grayscale(100%) contrast(1.1);transition:filter .3s}
+.scard:hover img{filter:grayscale(0%) contrast(1)}
+.savatar{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 4px;background:#1a1a1a;transition:background .25s}
+.scard:hover .savatar{background:#222}
+.sini{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:18px;color:rgba(255,255,255,.35);letter-spacing:.04em;transition:color .25s}
+.scard:hover .sini{color:var(--lime)}
+.sorg{font-family:'IBM Plex Mono',monospace;font-size:6.5px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.18);text-align:center;line-height:1.3;transition:color .25s}
+.scard:hover .sorg{color:rgba(255,255,255,.45)}
+.scard::after{content:attr(data-name);position:absolute;bottom:0;left:0;right:0;background:var(--lime);color:#000;font-family:'IBM Plex Mono',monospace;font-size:7.5px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;padding:5px 4px;text-align:center;transform:translateY(100%);transition:transform .2s;line-height:1.3;pointer-events:none}
+.scard:hover::after{transform:translateY(0)}
+
+/* ── MATRIX ── */
+.matrix{background:var(--lavender);padding:80px 48px;color:#000}
+.mcards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:40px}
+.mcard{background:rgba(255,255,255,.38);border:1px solid rgba(0,0,0,.07);padding:32px;transition:background .2s,transform .2s;cursor:default}
+.mcard:hover{background:rgba(255,255,255,.58);transform:translateY(-4px)}
+.mico{width:38px;height:38px;background:#000;display:flex;align-items:center;justify-content:center;margin-bottom:22px}
+.mplt{font-family:'IBM Plex Mono',monospace;font-size:9px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:rgba(0,0,0,.42);margin-bottom:4px}
+.mnam{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:28px;letter-spacing:.02em;text-transform:uppercase;color:#000;margin-bottom:14px}
+.mdsc{font-family:'Barlow',sans-serif;font-size:13px;line-height:1.7;color:rgba(0,0,0,.58)}
+.mlnk{display:inline-flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:9px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:#000;text-decoration:none;margin-top:20px;border-bottom:1px solid rgba(0,0,0,.28);padding-bottom:2px;transition:border-color .2s}
+.mlnk:hover{border-color:#000}
+
+/* ── EMPOWERMENT ── */
+.emp{background:var(--black);padding:100px 48px 80px;position:relative;overflow:hidden}
+.leafw{position:absolute;right:0;bottom:0;width:340px;height:340px;pointer-events:none;opacity:.17}
+.epre{font-family:'IBM Plex Mono',monospace;font-size:9px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.28);margin-bottom:14px}
+.etitle{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:clamp(54px,9vw,116px);line-height:.88;letter-spacing:-.01em;text-transform:uppercase;color:var(--lime);margin-bottom:18px;position:relative;z-index:1}
+.etag{font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.28);margin-bottom:50px}
+.etag span{margin:0 10px;opacity:.35}
+.ebody{display:grid;grid-template-columns:1fr 1fr;gap:64px;position:relative;z-index:1}
+.edesc{font-family:'Barlow',sans-serif;font-size:14px;line-height:1.85;color:rgba(255,255,255,.46);max-width:480px}
+.emp-cta{display:inline-flex;align-items:center;gap:12px;font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:#000;background:var(--lime);border:none;padding:14px 30px;cursor:pointer;margin-top:34px;text-decoration:none;transition:background .2s}
+.emp-cta:hover{background:var(--lime-d)}
+.enums{display:flex;flex-direction:column}
+.enumr{display:flex;align-items:center;gap:20px;padding:20px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.enum{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:40px;color:var(--lime);min-width:90px;line-height:1}
+.enuml{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.3);line-height:1.6}
+
+/* ── FOOTER ── */
+footer{background:var(--black);border-top:1px solid var(--border);padding:26px 48px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.flogo{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:20px;letter-spacing:.04em;color:rgba(255,255,255,.2);text-decoration:none}
+.fcopy{font-family:'IBM Plex Mono',monospace;font-size:10px;color:rgba(255,255,255,.18);letter-spacing:.08em}
+.flinks{display:flex;gap:24px;list-style:none}
+.flinks a{font-family:'IBM Plex Mono',monospace;font-size:10px;color:rgba(255,255,255,.22);text-decoration:none;letter-spacing:.1em;text-transform:uppercase;transition:color .2s}
+.flinks a:hover{color:var(--lime)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  nav{padding:0 24px}
+  .nlinks{display:none}
+  .hbg{display:flex}
+  .hero-in{padding:40px 24px 44px}
+  .hhead{max-width:100%;font-size:clamp(36px,10vw,62px)}
+  .hblue{width:56%;clip-path:polygon(26% 0,100% 0,100% 100%,0 100%)}
+  .hblue2{display:none}
+  .hfoot{flex-direction:column;align-items:flex-start;gap:20px}
+  .hcnt{text-align:left}
+  .sbar{grid-template-columns:repeat(3,1fr)}
+  .sbar .si:nth-child(3){border-right:none}
+  .partners{padding:52px 24px}
+  .events{padding:64px 24px 0}
+  .etop{flex-direction:column;gap:36px}
+  .emets{align-self:flex-start}
+  .emrow{justify-content:flex-start}
+  .erow{grid-template-columns:100px 1fr}
+  .ebadge{display:none}
+  .speakers{padding:60px 24px}
+  .shead{flex-direction:column;align-items:flex-start;gap:14px}
+  .matrix{padding:60px 24px}
+  .mcards{grid-template-columns:1fr}
+  .emp{padding:70px 24px 60px}
+  .ebody{grid-template-columns:1fr;gap:36px}
+  .leafw{width:190px;height:190px}
+  footer{flex-direction:column;align-items:flex-start;gap:14px;padding:24px}
+  .mmenu{padding:20px 24px 28px}
+}
+@media(max-width:480px){
+  .sbar{grid-template-columns:repeat(2,1fr)}
+  .sbar .si:nth-child(2){border-right:none}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nlogo">499<em>.</em></a>
+  <ul class="nlinks">
+    <li><a href="#events">Events</a></li>
+    <li><a href="#speakers">Speakers</a></li>
+    <li><a href="#partners">Partners</a></li>
+    <li><a href="#matrix">Community</a></li>
+    <li><a href="#empowerment">Program</a></li>
+  </ul>
+  <div class="nright">
+    <div class="nglobe">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <circle cx="7" cy="7" r="5.5" stroke="rgba(255,255,255,.42)" stroke-width="1"/>
+        <ellipse cx="7" cy="7" rx="2.5" ry="5.5" stroke="rgba(255,255,255,.42)" stroke-width="1"/>
+        <line x1="1.5" y1="7" x2="12.5" y2="7" stroke="rgba(255,255,255,.42)" stroke-width="1"/>
+        <line x1="1.5" y1="4.5" x2="12.5" y2="4.5" stroke="rgba(255,255,255,.22)" stroke-width=".8"/>
+        <line x1="1.5" y1="9.5" x2="12.5" y2="9.5" stroke="rgba(255,255,255,.22)" stroke-width=".8"/>
+      </svg>
+    </div>
+    <button class="ncta" onclick="window.open('https://499.io','_blank')">Join Now</button>
+    <button class="hbg" id="hbg"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mmenu" id="mm">
+  <a href="#events">Events</a>
+  <a href="#speakers">Speakers</a>
+  <a href="#partners">Partners</a>
+  <a href="#matrix">Community</a>
+  <a href="#empowerment">Program</a>
+  <a href="https://499.io" target="_blank" class="mcta">Join Now →</a>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-in">
+    <div class="hblue"></div><div class="hblue2"></div>
+    <h1 class="hhead reveal">Empowering<br>Decentralized<br>Collaboration<br>Through<br>Intersubjective AI</h1>
+    <div class="hfoot">
+      <div class="reveal">
+        <div class="htag">499 Personal Community Value Network</div>
+        <div class="hsub">Bridging Innovation, Capital &amp; Community</div>
+        <a href="#empowerment" class="hbtn">Explore Program
+          <svg width="14" height="10" viewBox="0 0 14 10" fill="none"><path d="M1 5H13M9 1L13 5L9 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+      <div class="hcnt reveal rr">
+        <div class="hcnum">155<sup>+</sup></div>
+        <div class="hclbl">Global Summits</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="sbar stg">
+  <div class="si"><div class="sn">38K+</div><div class="sl">Attendees</div></div>
+  <div class="si"><div class="sn">850+</div><div class="sl">Speakers</div></div>
+  <div class="si"><div class="sn">155+</div><div class="sl">Global Summits</div></div>
+  <div class="si"><div class="sn">200+</div><div class="sl">Media Partners</div></div>
+  <div class="si"><div class="sn">10M+</div><div class="sl">Online Reach</div></div>
+</div>
+
+<!-- PARTNERS -->
+<section class="partners" id="partners">
+  <div class="reveal"><div class="spre">Global Ecosystem</div><div class="stit">Our Partners</div></div>
+  <div class="pnote reveal">We've partnered with 440+ projects and ecosystem teams from around the world, spanning AI, DeSci, RWA, PayFi, ZK, DePIN, Layer2, and Infrastructure. Partnership formats include co-curated stages, hackathon challenges, and co-branded experiences.</div>
+  <div class="ptags stg">
+    <span class="ptag">AI</span><span class="ptag">DeSci</span><span class="ptag">RWA</span>
+    <span class="ptag">PayFi</span><span class="ptag">ZK</span><span class="ptag">DePIN</span>
+    <span class="ptag">Layer2</span><span class="ptag">Infra</span>
+  </div>
+  <div class="pgrid stg" id="pgrid"></div>
+</section>
+
+<!-- EVENTS -->
+<section class="events" id="events">
+  <div class="etop">
+    <div class="etit reveal">Global<br>Events</div>
+    <div class="emets reveal rr">
+      <div class="emrow"><span class="emval">400+</span><div class="embar mw1"><span>Events</span></div></div>
+      <div class="emrow"><span class="emval">850+</span><div class="embar mw2"><span>Speakers</span></div></div>
+      <div class="emrow"><span class="emval">200+</span><div class="embar mw3"><span>Media</span></div></div>
+      <div class="emrow"><span class="emval">155+</span><div class="embar mw4"><span>Summits</span></div></div>
+      <div class="emrow"><span class="emval">50+</span><div class="embar mw5"><span>Countries</span></div></div>
+    </div>
+  </div>
+  <div class="etabs">
+    <button class="tabx ts act" onclick="switchTab('scaling',this)">The Scaling</button>
+    <button class="tabx th" onclick="switchTab('hidden',this)">The Hidden</button>
+    <button class="tabx tr" onclick="switchTab('realized',this)">The Realized</button>
+  </div>
+  <div class="elist" id="elist"></div>
+</section>
+
+<!-- SPEAKERS -->
+<section class="speakers" id="speakers">
+  <div class="shead reveal">
+    <div><div class="spre">Global Network</div><div class="stit">Our Speakers</div></div>
+    <div><div class="sbig">850+</div><div class="slbl">Past Speakers</div></div>
+  </div>
+  <div class="sgrid" id="sgrid"></div>
+</section>
+
+<!-- ONLINE MATRIX -->
+<section class="matrix" id="matrix">
+  <div class="reveal">
+    <div class="spre" style="color:rgba(0,0,0,.42)">Digital Presence</div>
+    <div class="stit" style="color:#000">Online Matrix</div>
+  </div>
+  <div class="mcards stg">
+    <div class="mcard">
+      <div class="mico"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M13 1.5H15L10.25 7.1L15.5 14.5H11.3L7.8 10.1L3.75 14.5H1.75L6.7 8.55L1.5 1.5H5.85L9.05 5.6L13 1.5ZM12.35 13.3H13.6L4.7 2.75H3.35L12.35 13.3Z" fill="white"/></svg></div>
+      <div class="mplt">Social Media</div><div class="mnam">X (Twitter)</div>
+      <div class="mdsc">Real-time updates on global Web3 events, speaker announcements, and community highlights from around the world.</div>
+      <a href="https://twitter.com/499_DAO" target="_blank" class="mlnk">@499_DAO →</a>
+    </div>
+    <div class="mcard">
+      <div class="mico"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="white" stroke-width="1.2"/><circle cx="8" cy="8" r="2.5" fill="white"/></svg></div>
+      <div class="mplt">Audio</div><div class="mnam">499 Podcast</div>
+      <div class="mdsc">In-depth conversations with builders, founders, and thought leaders at the frontier of Web3 and decentralized AI.</div>
+      <a href="#" class="mlnk">Listen Now →</a>
+    </div>
+    <div class="mcard">
+      <div class="mico"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1.5" y="3.5" width="13" height="9" rx="1" stroke="white" stroke-width="1.2"/><path d="M6.5 6L10.5 8L6.5 10V6Z" fill="white"/></svg></div>
+      <div class="mplt">Content</div><div class="mnam">Binance Square</div>
+      <div class="mdsc">Premium content, event recaps, and curated insights from the 499 global summit series, published on Binance Square.</div>
+      <a href="#" class="mlnk">View Content →</a>
+    </div>
+  </div>
+</section>
+
+<!-- EMPOWERMENT -->
+<section class="emp" id="empowerment">
+  <div class="leafw">
+    <svg viewBox="0 0 340 340" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g transform="translate(200,200) rotate(15)"><path d="M0 100C0 100-40 60-40 20C-40-5-22-18 0-18C22-18 40-5 40 20C40 60 0 100 0 100Z" fill="#CCFF00"/><line x1="0" y1="100" x2="0" y2="-18" stroke="#CCFF00" stroke-width="1.2" opacity=".5"/></g>
+      <g transform="translate(88,292) rotate(-25)"><path d="M0 68C0 68-27 42-27 13C-27-4-15-13 0-13C15-13 27-4 27 13C27 42 0 68 0 68Z" fill="#CCFF00"/><line x1="0" y1="68" x2="0" y2="-13" stroke="#CCFF00" stroke-width="1" opacity=".4"/></g>
+      <g transform="translate(168,170) rotate(55)"><path d="M0 52C0 52-21 32-21 11C-21-2-12-10 0-10C12-10 21-2 21 11C21 32 0 52 0 52Z" fill="#CCFF00"/></g>
+      <g transform="translate(42,224) rotate(-8)"><path d="M0 78C0 78-32 48-32 16C-32-4-18-14 0-14C18-14 32-4 32 16C32 48 0 78 0 78Z" fill="#CCFF00"/></g>
+      <g transform="translate(252,100) rotate(75)"><path d="M0 44C0 44-18 27-18 9C-18-2-10-8 0-8C10-8 18-2 18 9C18 27 0 44 0 44Z" fill="#CCFF00"/></g>
+    </svg>
+  </div>
+  <div class="reveal">
+    <div class="epre">499 Personal Community Value Network</div>
+    <div class="etitle">Empowerment<br>Program</div>
+    <div class="etag">Just Choice <span>·</span> Full Value <span>·</span> Shared Growth</div>
+  </div>
+  <div class="ebody">
+    <div class="reveal rl">
+      <p class="edesc">The 499 Empowerment Program is a structured pathway for individuals who want to participate meaningfully in the global Web3 and AI ecosystem. Built on principles of intersubjective value creation, the program connects ambitious individuals with capital, knowledge, and community networks at global scale.<br><br>Since 2018, we've grown into a decentralized open organization with 30+ core members across 10+ countries, co-hosting 155+ summits in Dubai, Singapore, Bangkok, Denver, Hong Kong, and beyond.</p>
+      <a href="https://499.io" target="_blank" class="emp-cta">Apply Now
+        <svg width="14" height="10" viewBox="0 0 14 10" fill="none"><path d="M1 5H13M9 1L13 5L9 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+    <div class="enums reveal rr">
+      <div class="enumr"><div class="enum">50+</div><div class="enuml">Partner Countries<br>across 6 continents</div></div>
+      <div class="enumr"><div class="enum">400+</div><div class="enuml">Global Events<br>co-hosted annually</div></div>
+      <div class="enumr"><div class="enum">38K+</div><div class="enuml">Attendees worldwide<br>across all summits</div></div>
+      <div class="enumr"><div class="enum">10M+</div><div class="enuml">Online reach across<br>all channels</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <a href="#" class="flogo">499</a>
+  <div class="fcopy">© 2025 499 Global. All rights reserved.</div>
+  <ul class="flinks">
+    <li><a href="https://499.io" target="_blank">499.io</a></li>
+    <li><a href="https://twitter.com/499_DAO" target="_blank">Twitter</a></li>
+    <li><a href="#">Contact</a></li>
+  </ul>
+</footer>
+
+<script>
+/* ── DEFAULT DATA (editable via admin.html) ── */
+const DEFAULT_PARTNERS = [
+  {name:'Binance',       domain:'binance.com'},
+  {name:'EigenLayer',    domain:'eigenlayer.xyz'},
+  {name:'Animoca Brands',domain:'animocabrands.com'},
+  {name:'Polygon',       domain:'polygon.technology'},
+  {name:'NEAR Protocol', domain:'near.org'},
+  {name:'Aave',          domain:'aave.com'},
+  {name:'OKX',           domain:'okx.com'},
+  {name:'Solana',        domain:'solana.com'},
+  {name:'Arweave',       domain:'arweave.org'},
+  {name:'MetaMask',      domain:'metamask.io'},
+  {name:'Google Cloud',  domain:'cloud.google.com'},
+  {name:'Chainlink',     domain:'chain.link'},
+  {name:'CoinGecko',     domain:'coingecko.com'},
+  {name:'Pudgy Penguins',domain:'pudgypenguins.com'},
+  {name:'The Sandbox',   domain:'sandbox.game'},
+  {name:'Babylon',       domain:'babylonchain.io'},
+  {name:'Sentient',      domain:'sentient.foundation'},
+  {name:'io.net',        domain:'io.net'},
+  {name:'0G Labs',       domain:'0g.ai'},
+  {name:'Puffer Finance',domain:'puffer.fi'},
+  {name:'SevenX Ventures',domain:'7xvc.com'},
+  {name:'IOSG Ventures', domain:'iosg.vc'},
+  {name:'Pantera Capital',domain:'panteracapital.com'},
+  {name:'Hack VC',       domain:'hack.vc'},
+  {name:'1kx',           domain:'1kx.network'},
+  {name:'Superteam',     domain:'superteam.fun'},
+  {name:'Kite AI',       domain:'kiteai.xyz'},
+  {name:'Base',          domain:'base.org'},
+  {name:'YZi Labs',      domain:'yzilabs.com'},
+  {name:'Token2049',     domain:'token2049.com'},
+  {name:'Circle',        domain:'circle.com'},
+  {name:'Aptos Labs',    domain:'aptoslabs.com'},
+];
+
+const DEFAULT_SPEAKERS = [
+  {name:'Yi He',          org:'Binance',              photo:''},
+  {name:'Ben Zhou',        org:'BGA',                  photo:''},
+  {name:'Tomasz Stanczak', org:'Ethereum Foundation',  photo:''},
+  {name:'Burcu Mavis',     org:'UNDP',                 photo:''},
+  {name:'Maria Papadaki',  org:'Dubai Blockchain Ctr', photo:''},
+  {name:'Sandeep Nailwal', org:'Polygon',              photo:''},
+  {name:'Illia Polosukhin',org:'NEAR Protocol',        photo:''},
+  {name:'Sreeram Kannan',  org:'Eigenlayer',           photo:''},
+  {name:'Stani Kulechov',  org:'Aave',                 photo:''},
+  {name:'Ella Zhang',      org:'YZi Labs',             photo:''},
+  {name:'Yat Siu',         org:'Animoca',              photo:''},
+  {name:'Emin Gün Sirer',  org:'Ava Labs',             photo:''},
+  {name:'Justin Sun',      org:'Tron',                 photo:''},
+  {name:'Rodney Yesep',    org:'Hack VC',              photo:''},
+  {name:'Nenter Chow',     org:'BitMart',              photo:''},
+  {name:'Nihal Maunder',   org:'Pantera Capital',      photo:''},
+  {name:'Melody He',       org:'Spartan Group',        photo:''},
+  {name:'David Tse',       org:'Babylon',              photo:''},
+  {name:'Sebastian',       org:'Arweave',              photo:''},
+  {name:'Sébastien Borget',org:'The Sandbox',          photo:''},
+  {name:'Luca Netz',       org:'Pudgy Penguins',       photo:''},
+  {name:'Lennix Lai',      org:'OKX',                  photo:''},
+  {name:'Alex Skidanov',   org:'NEAR Protocol',        photo:''},
+  {name:'Kuan Huang',      org:'IOSG Ventures',        photo:''},
+  {name:'Mikey OK',        org:'1kx',                  photo:''},
+  {name:'Louis Song',      org:'SevenX Ventures',      photo:''},
+  {name:'Armahd Shahid',   org:'io.net',               photo:''},
+  {name:'Michael Heinrich',org:'0G Labs',              photo:''},
+  {name:'Chi Zhang',       org:'Kite AI',              photo:''},
+  {name:'Bobby Ong',       org:'CoinGecko',            photo:''},
+  {name:'Roger Ver',       org:'Bitcoin.com',          photo:''},
+  {name:'Sean Ren',        org:'Sahara AI',            photo:''},
+  {name:'Francesco Andreoli',org:'MetaMask',           photo:''},
+  {name:'Luca Curran',     org:'Base',                 photo:''},
+  {name:'Kuleen Nimkar',   org:'Solana Foundation',    photo:''},
+  {name:'Himanshu Tyagi',  org:'Sentient',             photo:''},
+  {name:'Jialin Li',       org:'Advaita Labs',         photo:''},
+  {name:'Rich Widmann',    org:'Google Cloud',         photo:''},
+  {name:'Amir',            org:'Puffer Finance',       photo:''},
+  {name:'Shiv Shankar',    org:'Boundless',            photo:''},
+  {name:'Jeremy Allaire',  org:'Circle',               photo:''},
+  {name:'Lily Liu',        org:'Solana Foundation',    photo:''},
+  {name:'Gracy Chen',      org:'Bitget',               photo:''},
+  {name:'Mo Shaikh',       org:'Aptos Labs',           photo:''},
+  {name:'Davide Crapis',   org:'Ethereum Foundation',  photo:''},
+  {name:'Jansen Teng',     org:'Virtuals Protocol',    photo:''},
+  {name:'Jeff Ren',        org:'OKX Ventures',         photo:''},
+  {name:'Johnny Ng',       org:'HK Legco',             photo:''},
+  {name:'Gao Yuan',        org:'Gradient Network',     photo:''},
+  {name:'Peter Steinberger',org:'OpenClaw',            photo:''},
+];
+
+const DEFAULT_EVENTS = {
+  scaling:[
+    {date:'APR 2026',name:'The Scaling Summit × HK Web3 Festival — AI Agents & Autonomous Systems',badge:'UPCOMING'},
+    {date:'NOV 2025',name:'The Scaling Summit by 499 × TOKEN2049 Singapore',badge:'SUMMIT'},
+    {date:'OCT 2025',name:'The Scaling AI Meetup × Superteam Singapore',badge:'MEETUP'},
+    {date:'SEP 2025',name:'The Scaling DeFi Summit × TOKEN2049 Dubai 2025',badge:'SUMMIT'},
+    {date:'JUN 2025',name:'The Scaling DeFi Summit × Devcon Bangkok',badge:'SUMMIT'},
+    {date:'MAY 2025',name:'The Scaling AI Summit with 0→499 & MAR',badge:'SPECIAL'},
+  ],
+  hidden:[
+    {date:'APR 2026',name:'The Hidden Circle × HK Founders Dinner',badge:'UPCOMING'},
+    {date:'NOV 2025',name:'The Hidden Dinner × Singapore Web3 Week',badge:'DINNER'},
+    {date:'OCT 2025',name:'The Hidden Circle × Builders Retreat',badge:'CIRCLE'},
+    {date:'SEP 2025',name:'The Hidden Forum × Dubai Innovation Lab',badge:'FORUM'},
+    {date:'JUN 2025',name:'The Hidden Summit × Bangkok Builder Night',badge:'SUMMIT'},
+    {date:'APR 2025',name:'The Hidden Conference × ETH Global',badge:'CONF'},
+  ],
+  realized:[
+    {date:'APR 2026',name:'The Realized Summit × HK Web3 Festival',badge:'UPCOMING'},
+    {date:'DEC 2025',name:'The Realized Summit × Dubai Binance Conference',badge:'CONFERENCE'},
+    {date:'OCT 2025',name:'The Realized Summit × Denver 2025',badge:'SUMMIT'},
+    {date:'AUG 2025',name:'The Scaling AI Meetup × Superteam Singapore',badge:'MEETUP'},
+    {date:'JUN 2025',name:'The Scaling DeFi Summit × TOKEN2049 Dubai',badge:'SUMMIT'},
+    {date:'APR 2025',name:'The Scaling DeFi Summit × Devcon Bangkok',badge:'SUMMIT'},
+  ]
+};
+
+/* ── LOAD DATA (from localStorage if admin saved, else defaults) ── */
+function loadData(key, def){ try{ const d=localStorage.getItem('499_'+key); return d?JSON.parse(d):def; }catch(e){ return def; } }
+
+const partners = loadData('partners', DEFAULT_PARTNERS);
+const speakers = loadData('speakers', DEFAULT_SPEAKERS);
+const events   = loadData('events',   DEFAULT_EVENTS);
+
+/* ── RENDER PARTNERS ── */
+function renderPartners(){
+  document.getElementById('pgrid').innerHTML = partners.map(p=>{
+    const logo = p.logoUrl
+      ? `<img src="${p.logoUrl}" alt="${p.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">`
+      : `<img src="https://logo.clearbit.com/${p.domain}?size=80" alt="${p.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">`;
+    return `<div class="pcell" title="${p.name}">${logo}<span class="pfallback" style="display:none">${p.name}</span></div>`;
+  }).join('');
+}
+
+/* ── RENDER SPEAKERS ── */
+function ini(name){ const p=name.trim().split(/\s+/); return p.length===1?p[0].slice(0,2).toUpperCase():(p[0][0]+p[p.length-1][0]).toUpperCase(); }
+function renderSpeakers(){
+  document.getElementById('sgrid').innerHTML = speakers.map(s=>{
+    if(s.photo){
+      return `<div class="scard" data-name="${s.name}"><img src="${s.photo}" alt="${s.name}" onerror="this.outerHTML='<div class=savatar><div class=sini>${ini(s.name)}</div><div class=sorg>${s.org}</div></div>'"></div>`;
+    }
+    return `<div class="scard" data-name="${s.name}"><div class="savatar"><div class="sini">${ini(s.name)}</div><div class="sorg">${s.org}</div></div></div>`;
+  }).join('');
+}
+
+/* ── RENDER EVENTS ── */
+let curTab='scaling';
+function switchTab(tab,btn){ curTab=tab; document.querySelectorAll('.tabx').forEach(b=>b.classList.remove('act')); btn.classList.add('act'); renderEvents(); }
+function renderEvents(){
+  document.getElementById('elist').innerHTML=(events[curTab]||[]).map(ev=>`
+    <div class="erow"><div class="edate">${ev.date}</div><div class="ename">${ev.name}</div><div class="ebadge">${ev.badge}</div></div>`).join('');
+}
+
+/* ── HAMBURGER ── */
+const hbg=document.getElementById('hbg'), mm=document.getElementById('mm');
+hbg.addEventListener('click',()=>{ hbg.classList.toggle('o'); mm.classList.toggle('o'); });
+mm.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{ hbg.classList.remove('o'); mm.classList.remove('o'); }));
+
+/* ── SCROLL REVEAL ── */
+const io=new IntersectionObserver(entries=>entries.forEach(e=>{ if(e.isIntersecting){e.target.classList.add('v');io.unobserve(e.target);} }),{threshold:.1,rootMargin:'0px 0px -36px 0px'});
+document.querySelectorAll('.reveal,.stg').forEach(el=>io.observe(el));
+
+/* ── NAV SCROLL ── */
+window.addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('sc',scrollY>40),{passive:true});
+
+/* ── INIT ── */
+renderPartners(); renderSpeakers(); renderEvents();
+</script>
+</body>
+</html>

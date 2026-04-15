@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>499 Admin — Content Manager</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Barlow+Condensed:wght@700;900&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--lime:#CCFF00;--lime-d:#B4E000;--black:#0A0A0A;--gray:#333;--gray2:#1e1e1e;--border:rgba(255,255,255,.1);--text:rgba(255,255,255,.75)}
+body{font-family:'Barlow',sans-serif;background:var(--black);color:var(--text);min-height:100vh}
+
+/* LOCK SCREEN */
+#lock{position:fixed;inset:0;background:var(--black);z-index:999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px}
+#lock h1{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:48px;color:var(--lime);letter-spacing:.02em}
+#lock p{font-family:'IBM Plex Mono',monospace;font-size:11px;color:rgba(255,255,255,.4);letter-spacing:.1em;text-transform:uppercase}
+.lock-form{display:flex;gap:0;margin-top:8px}
+.lock-form input{font-family:'IBM Plex Mono',monospace;font-size:13px;background:var(--gray2);border:1px solid var(--border);border-right:none;color:#fff;padding:12px 18px;outline:none;width:240px;letter-spacing:.08em}
+.lock-form input:focus{border-color:rgba(204,255,0,.4)}
+.lock-form button{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:#000;background:var(--lime);border:none;padding:12px 20px;cursor:pointer;transition:background .2s}
+.lock-form button:hover{background:var(--lime-d)}
+.lock-err{font-family:'IBM Plex Mono',monospace;font-size:10px;color:#ff6b6b;letter-spacing:.08em;display:none}
+
+/* LAYOUT */
+header{background:var(--gray2);border-bottom:1px solid var(--border);padding:0 32px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.hlogo{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:20px;letter-spacing:.04em;color:#fff}
+.hlogo em{color:var(--lime);font-style:normal}
+.htabs{display:flex;gap:4px}
+.htab{font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;padding:8px 18px;background:transparent;border:1px solid var(--border);color:rgba(255,255,255,.4);cursor:pointer;transition:all .2s}
+.htab.a{background:var(--lime);color:#000;border-color:var(--lime)}
+.htab:not(.a):hover{border-color:rgba(255,255,255,.25);color:rgba(255,255,255,.7)}
+.hright{display:flex;gap:12px;align-items:center}
+.save-btn{font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:#000;background:var(--lime);border:none;padding:8px 20px;cursor:pointer;transition:background .2s}
+.save-btn:hover{background:var(--lime-d)}
+.preview-btn{font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.5);background:transparent;border:1px solid var(--border);padding:8px 18px;cursor:pointer;transition:all .2s;text-decoration:none;display:inline-flex;align-items:center}
+.preview-btn:hover{border-color:rgba(255,255,255,.4);color:#fff}
+
+main{padding:32px;max-width:1200px;margin:0 auto}
+.panel{display:none}.panel.a{display:block}
+
+/* SECTION HEADING */
+.sec-h{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:28px;letter-spacing:.02em;text-transform:uppercase;color:#fff;margin-bottom:6px}
+.sec-sub{font-family:'IBM Plex Mono',monospace;font-size:10px;color:rgba(255,255,255,.35);letter-spacing:.1em;text-transform:uppercase;margin-bottom:28px}
+
+/* SPEAKER GRID */
+.sp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-bottom:32px}
+.sp-card{background:var(--gray2);border:1px solid var(--border);padding:16px;display:flex;flex-direction:column;gap:10px;transition:border-color .2s}
+.sp-card:hover{border-color:rgba(255,255,255,.2)}
+.sp-preview{width:60px;height:60px;border-radius:2px;object-fit:cover;filter:grayscale(100%);background:#333;flex-shrink:0}
+.sp-preview-wrap{display:flex;align-items:center;gap:12px}
+.sp-avatar-ph{width:60px;height:60px;background:#2a2a2a;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:20px;color:#444;flex-shrink:0}
+.sp-info{flex:1;min-width:0}
+.sp-name{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px}
+.sp-org{font-family:'IBM Plex Mono',monospace;font-size:9px;color:rgba(255,255,255,.35);letter-spacing:.06em;text-transform:uppercase}
+.inp{font-family:'IBM Plex Mono',monospace;font-size:11px;background:#131313;border:1px solid var(--border);color:rgba(255,255,255,.7);padding:8px 10px;outline:none;width:100%;transition:border-color .2s}
+.inp:focus{border-color:rgba(204,255,0,.4)}
+.inp-label{font-family:'IBM Plex Mono',monospace;font-size:9px;color:rgba(255,255,255,.3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:3px;display:block}
+.upload-row{display:flex;gap:6px}
+.upload-btn{font-family:'IBM Plex Mono',monospace;font-size:9px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#000;background:var(--lime);border:none;padding:7px 12px;cursor:pointer;white-space:nowrap;transition:background .2s;flex-shrink:0}
+.upload-btn:hover{background:var(--lime-d)}
+input[type=file]{display:none}
+
+/* PARTNER GRID */
+.pt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;margin-bottom:32px}
+.pt-card{background:var(--gray2);border:1px solid var(--border);padding:14px 16px;display:flex;align-items:center;gap:14px;transition:border-color .2s}
+.pt-card:hover{border-color:rgba(255,255,255,.2)}
+.pt-logo-preview{width:48px;height:36px;object-fit:contain;filter:brightness(0) invert(1);opacity:.5;background:#1a1a1a;flex-shrink:0}
+.pt-logo-ph{width:48px;height:36px;background:#1a1a1a;display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:8px;color:#444;flex-shrink:0;text-align:center}
+.pt-info{flex:1;min-width:0}
+.pt-name{font-family:'IBM Plex Mono',monospace;font-size:11px;color:#fff;margin-bottom:6px}
+.pt-actions{display:flex;gap:6px}
+
+/* EVENTS */
+.ev-section{margin-bottom:36px}
+.ev-section-title{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px;padding:8px 14px;border-left:3px solid var(--lime);color:rgba(255,255,255,.7);background:rgba(204,255,0,.05)}
+.ev-list{display:flex;flex-direction:column;gap:8px}
+.ev-row{background:var(--gray2);border:1px solid var(--border);padding:14px 16px;display:grid;grid-template-columns:120px 1fr 110px 36px;gap:10px;align-items:center}
+.ev-row:hover{border-color:rgba(255,255,255,.18)}
+.ev-del{font-family:'IBM Plex Mono',monospace;font-size:11px;color:#ff6b6b;background:transparent;border:1px solid rgba(255,107,107,.3);cursor:pointer;width:32px;height:32px;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0}
+.ev-del:hover{background:rgba(255,107,107,.12);border-color:#ff6b6b}
+.add-btn{font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.5);background:transparent;border:1px dashed var(--border);padding:10px 20px;cursor:pointer;transition:all .2s;margin-top:8px;width:100%}
+.add-btn:hover{border-color:rgba(204,255,0,.4);color:var(--lime)}
+
+/* TOAST */
+.toast{position:fixed;bottom:28px;right:28px;background:var(--lime);color:#000;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;letter-spacing:.08em;padding:12px 22px;z-index:999;transform:translateY(80px);opacity:0;transition:transform .3s,opacity .3s;pointer-events:none}
+.toast.show{transform:none;opacity:1}
+
+/* ADD SPEAKER BUTTON */
+.add-sp-btn{font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:#000;background:var(--lime);border:none;padding:10px 20px;cursor:pointer;transition:background .2s;margin-bottom:28px}
+.add-sp-btn:hover{background:var(--lime-d)}
+
+/* NOTE BOX */
+.note{background:rgba(204,255,0,.06);border:1px solid rgba(204,255,0,.15);padding:14px 18px;font-family:'IBM Plex Mono',monospace;font-size:10px;color:rgba(255,255,255,.5);line-height:1.7;letter-spacing:.05em;margin-bottom:28px}
+.note strong{color:var(--lime);font-weight:500}
+</style>
+</head>
+<body>
+
+<!-- LOCK SCREEN -->
+<div id="lock">
+  <h1>499 Admin</h1>
+  <p>Content Management System</p>
+  <div class="lock-form">
+    <input type="password" id="pw" placeholder="Enter password" onkeydown="if(event.key==='Enter')tryLogin()">
+    <button onclick="tryLogin()">Enter →</button>
+  </div>
+  <div class="lock-err" id="perr">Incorrect password</div>
+  <p style="margin-top:12px;font-size:9px;opacity:.3">Default: admin499 (change in code)</p>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="hlogo">499<em>.</em> Admin</div>
+  <div class="htabs">
+    <button class="htab a" onclick="showPanel('speakers',this)">Speakers</button>
+    <button class="htab" onclick="showPanel('partners',this)">Partners</button>
+    <button class="htab" onclick="showPanel('events',this)">Events</button>
+  </div>
+  <div class="hright">
+    <a href="499-website.html" target="_blank" class="preview-btn">Preview Site ↗</a>
+    <button class="save-btn" onclick="saveAll()">Save All Changes</button>
+  </div>
+</header>
+
+<main>
+
+<!-- SPEAKERS PANEL -->
+<div class="panel a" id="panel-speakers">
+  <div class="sec-h">Speakers</div>
+  <div class="sec-sub">Upload photos or paste image URLs — photos appear on the main site</div>
+  <div class="note">
+    <strong>How to add photos:</strong> Click "Upload Photo" to use a file from your computer, OR paste a public image URL (e.g. from LinkedIn, Twitter) in the URL field. Supported: JPG, PNG, WebP.<br>
+    <strong>Tip:</strong> Best size is square, at least 200×200px. After editing, click <strong>Save All Changes</strong>.
+  </div>
+  <button class="add-sp-btn" onclick="addSpeaker()">+ Add New Speaker</button>
+  <div class="sp-grid" id="sp-grid"></div>
+</div>
+
+<!-- PARTNERS PANEL -->
+<div class="panel" id="panel-partners">
+  <div class="sec-h">Partners</div>
+  <div class="sec-sub">Logos auto-loaded from Clearbit. Add custom logo URL to override.</div>
+  <div class="note">
+    <strong>Logos:</strong> Auto-fetched from official company domains via Clearbit CDN (free). To override with a custom logo, paste a direct image URL in the "Custom Logo URL" field. After editing, click <strong>Save All Changes</strong>.
+  </div>
+  <div class="pt-grid" id="pt-grid"></div>
+</div>
+
+<!-- EVENTS PANEL -->
+<div class="panel" id="panel-events">
+  <div class="sec-h">Events</div>
+  <div class="sec-sub">Edit event listings — changes reflect on the main site immediately after save</div>
+  <div id="ev-container"></div>
+</div>
+
+</main>
+
+<div class="toast" id="toast">✓ Saved successfully</div>
+
+<script>
+/* ── PASSWORD ── */
+const PASS = 'admin499'; // 修改这里换密码
+function tryLogin(){
+  if(document.getElementById('pw').value===PASS){
+    document.getElementById('lock').style.display='none';
+    init();
+  } else {
+    const e=document.getElementById('perr');
+    e.style.display='block';
+    setTimeout(()=>e.style.display='none',2000);
+  }
+}
+
+/* ── STATE ── */
+let state = { speakers:[], partners:[], events:{} };
+
+function loadDefault(){
+  return {
+    speakers:[
+      {name:'Yi He',org:'Binance',photo:''},
+      {name:'Ben Zhou',org:'BGA',photo:''},
+      {name:'Tomasz Stanczak',org:'Ethereum Foundation',photo:''},
+      {name:'Burcu Mavis',org:'UNDP',photo:''},
+      {name:'Maria Papadaki',org:'Dubai Blockchain Center',photo:''},
+      {name:'Sandeep Nailwal',org:'Polygon',photo:''},
+      {name:'Illia Polosukhin',org:'NEAR Protocol',photo:''},
+      {name:'Sreeram Kannan',org:'Eigenlayer',photo:''},
+      {name:'Stani Kulechov',org:'Aave',photo:''},
+      {name:'Ella Zhang',org:'YZi Labs',photo:''},
+      {name:'Yat Siu',org:'Animoca',photo:''},
+      {name:'Emin Gün Sirer',org:'Ava Labs',photo:''},
+      {name:'Justin Sun',org:'Tron',photo:''},
+      {name:'Rodney Yesep',org:'Hack VC',photo:''},
+      {name:'Nenter Chow',org:'BitMart',photo:''},
+      {name:'Nihal Maunder',org:'Pantera Capital',photo:''},
+      {name:'Melody He',org:'Spartan Group',photo:''},
+      {name:'David Tse',org:'Babylon',photo:''},
+      {name:'Lennix Lai',org:'OKX',photo:''},
+      {name:'Sébastien Borget',org:'The Sandbox',photo:''},
+      {name:'Luca Netz',org:'Pudgy Penguins',photo:''},
+      {name:'Alex Skidanov',org:'NEAR Protocol',photo:''},
+      {name:'Kuan Huang',org:'IOSG Ventures',photo:''},
+      {name:'Louis Song',org:'SevenX Ventures',photo:''},
+      {name:'Armahd Shahid',org:'io.net',photo:''},
+      {name:'Michael Heinrich',org:'0G Labs',photo:''},
+      {name:'Chi Zhang',org:'Kite AI',photo:''},
+      {name:'Bobby Ong',org:'CoinGecko',photo:''},
+      {name:'Roger Ver',org:'Bitcoin.com',photo:''},
+      {name:'Sean Ren',org:'Sahara AI',photo:''},
+      {name:'Francesco Andreoli',org:'MetaMask',photo:''},
+      {name:'Luca Curran',org:'Base',photo:''},
+      {name:'Kuleen Nimkar',org:'Solana Foundation',photo:''},
+      {name:'Himanshu Tyagi',org:'Sentient',photo:''},
+      {name:'Jialin Li',org:'Advaita Labs',photo:''},
+      {name:'Rich Widmann',org:'Google Cloud',photo:''},
+      {name:'Amir',org:'Puffer Finance',photo:''},
+      {name:'Jeremy Allaire',org:'Circle',photo:''},
+      {name:'Lily Liu',org:'Solana Foundation',photo:''},
+      {name:'Gracy Chen',org:'Bitget',photo:''},
+      {name:'Mo Shaikh',org:'Aptos Labs',photo:''},
+      {name:'Davide Crapis',org:'Ethereum Foundation',photo:''},
+      {name:'Jansen Teng',org:'Virtuals Protocol',photo:''},
+      {name:'Jeff Ren',org:'OKX Ventures',photo:''},
+      {name:'Johnny Ng',org:'HK Legco',photo:''},
+      {name:'Gao Yuan',org:'Gradient Network',photo:''},
+      {name:'Peter Steinberger',org:'OpenClaw',photo:''},
+    ],
+    partners:[
+      {name:'Binance',domain:'binance.com',logoUrl:''},
+      {name:'EigenLayer',domain:'eigenlayer.xyz',logoUrl:''},
+      {name:'Animoca Brands',domain:'animocabrands.com',logoUrl:''},
+      {name:'Polygon',domain:'polygon.technology',logoUrl:''},
+      {name:'NEAR Protocol',domain:'near.org',logoUrl:''},
+      {name:'Aave',domain:'aave.com',logoUrl:''},
+      {name:'OKX',domain:'okx.com',logoUrl:''},
+      {name:'Solana',domain:'solana.com',logoUrl:''},
+      {name:'Arweave',domain:'arweave.org',logoUrl:''},
+      {name:'MetaMask',domain:'metamask.io',logoUrl:''},
+      {name:'Google Cloud',domain:'cloud.google.com',logoUrl:''},
+      {name:'Chainlink',domain:'chain.link',logoUrl:''},
+      {name:'CoinGecko',domain:'coingecko.com',logoUrl:''},
+      {name:'Pudgy Penguins',domain:'pudgypenguins.com',logoUrl:''},
+      {name:'The Sandbox',domain:'sandbox.game',logoUrl:''},
+      {name:'Babylon',domain:'babylonchain.io',logoUrl:''},
+      {name:'Sentient',domain:'sentient.foundation',logoUrl:''},
+      {name:'io.net',domain:'io.net',logoUrl:''},
+      {name:'0G Labs',domain:'0g.ai',logoUrl:''},
+      {name:'Puffer Finance',domain:'puffer.fi',logoUrl:''},
+      {name:'SevenX Ventures',domain:'7xvc.com',logoUrl:''},
+      {name:'IOSG Ventures',domain:'iosg.vc',logoUrl:''},
+      {name:'Pantera Capital',domain:'panteracapital.com',logoUrl:''},
+      {name:'Hack VC',domain:'hack.vc',logoUrl:''},
+      {name:'1kx',domain:'1kx.network',logoUrl:''},
+      {name:'Superteam',domain:'superteam.fun',logoUrl:''},
+      {name:'Kite AI',domain:'kiteai.xyz',logoUrl:''},
+      {name:'Base',domain:'base.org',logoUrl:''},
+      {name:'YZi Labs',domain:'yzilabs.com',logoUrl:''},
+      {name:'Token2049',domain:'token2049.com',logoUrl:''},
+      {name:'Circle',domain:'circle.com',logoUrl:''},
+      {name:'Aptos Labs',domain:'aptoslabs.com',logoUrl:''},
+    ],
+    events:{
+      scaling:[
+        {date:'APR 2026',name:'The Scaling Summit × HK Web3 Festival — AI Agents & Autonomous Systems',badge:'UPCOMING'},
+        {date:'NOV 2025',name:'The Scaling Summit by 499 × TOKEN2049 Singapore',badge:'SUMMIT'},
+        {date:'OCT 2025',name:'The Scaling AI Meetup × Superteam Singapore',badge:'MEETUP'},
+        {date:'SEP 2025',name:'The Scaling DeFi Summit × TOKEN2049 Dubai 2025',badge:'SUMMIT'},
+        {date:'JUN 2025',name:'The Scaling DeFi Summit × Devcon Bangkok',badge:'SUMMIT'},
+        {date:'MAY 2025',name:'The Scaling AI Summit with 0→499 & MAR',badge:'SPECIAL'},
+      ],
+      hidden:[
+        {date:'APR 2026',name:'The Hidden Circle × HK Founders Dinner',badge:'UPCOMING'},
+        {date:'NOV 2025',name:'The Hidden Dinner × Singapore Web3 Week',badge:'DINNER'},
+        {date:'OCT 2025',name:'The Hidden Circle × Builders Retreat',badge:'CIRCLE'},
+        {date:'SEP 2025',name:'The Hidden Forum × Dubai Innovation Lab',badge:'FORUM'},
+        {date:'JUN 2025',name:'The Hidden Summit × Bangkok Builder Night',badge:'SUMMIT'},
+        {date:'APR 2025',name:'The Hidden Conference × ETH Global',badge:'CONF'},
+      ],
+      realized:[
+        {date:'APR 2026',name:'The Realized Summit × HK Web3 Festival',badge:'UPCOMING'},
+        {date:'DEC 2025',name:'The Realized Summit × Dubai Binance Conference',badge:'CONFERENCE'},
+        {date:'OCT 2025',name:'The Realized Summit × Denver 2025',badge:'SUMMIT'},
+        {date:'AUG 2025',name:'The Scaling AI Meetup × Superteam Singapore',badge:'MEETUP'},
+        {date:'JUN 2025',name:'The Scaling DeFi Summit × TOKEN2049 Dubai',badge:'SUMMIT'},
+        {date:'APR 2025',name:'The Scaling DeFi Summit × Devcon Bangkok',badge:'SUMMIT'},
+      ]
+    }
+  };
+}
+
+/* ── INIT ── */
+function init(){
+  const saved = localStorage.getItem('499_admin_state');
+  state = saved ? JSON.parse(saved) : loadDefault();
+  renderSpeakers(); renderPartners(); renderEvents();
+}
+
+/* ── PANEL SWITCH ── */
+function showPanel(id, btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('a'));
+  document.querySelectorAll('.htab').forEach(b=>b.classList.remove('a'));
+  document.getElementById('panel-'+id).classList.add('a');
+  btn.classList.add('a');
+}
+
+/* ── SAVE ── */
+function saveAll(){
+  collectSpeakers(); collectPartners(); collectEvents();
+  // Save admin state
+  localStorage.setItem('499_admin_state', JSON.stringify(state));
+  // Save per-key for the website to read
+  localStorage.setItem('499_speakers', JSON.stringify(state.speakers));
+  localStorage.setItem('499_partners', JSON.stringify(state.partners));
+  localStorage.setItem('499_events', JSON.stringify(state.events));
+  showToast();
+}
+
+function showToast(){ const t=document.getElementById('toast'); t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2500); }
+
+/* ── SPEAKERS ── */
+function ini(name){ const p=name.trim().split(/\s+/); return p.length===1?p[0].slice(0,2).toUpperCase():(p[0][0]+p[p.length-1][0]).toUpperCase(); }
+
+function renderSpeakers(){
+  const grid = document.getElementById('sp-grid');
+  grid.innerHTML = state.speakers.map((s,i)=>{
+    const preview = s.photo
+      ? `<img class="sp-preview" src="${s.photo}" alt="${s.name}" onerror="this.style.display='none'">`
+      : `<div class="sp-avatar-ph">${ini(s.name)}</div>`;
+    return `
+    <div class="sp-card" id="sp-${i}">
+      <div class="sp-preview-wrap">
+        ${preview}
+        <div class="sp-info">
+          <div class="sp-name">${s.name}</div>
+          <div class="sp-org">${s.org}</div>
+        </div>
+      </div>
+      <div>
+        <label class="inp-label">Name</label>
+        <input class="inp sp-name-inp" value="${s.name}" placeholder="Speaker name" onchange="state.speakers[${i}].name=this.value">
+      </div>
+      <div>
+        <label class="inp-label">Organization</label>
+        <input class="inp sp-org-inp" value="${s.org}" placeholder="Company / Project" onchange="state.speakers[${i}].org=this.value">
+      </div>
+      <div>
+        <label class="inp-label">Photo URL or Upload</label>
+        <div class="upload-row">
+          <input class="inp sp-photo-inp" value="${s.photo}" placeholder="https://... or upload ↓" onchange="state.speakers[${i}].photo=this.value;refreshSpPreview(${i})">
+          <button class="upload-btn" onclick="document.getElementById('sp-file-${i}').click()">Upload</button>
+          <input type="file" id="sp-file-${i}" accept="image/*" onchange="handleSpUpload(${i},this)">
+        </div>
+      </div>
+      <button onclick="deleteSpeaker(${i})" style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:#ff6b6b;background:transparent;border:1px solid rgba(255,107,107,.2);padding:6px;cursor:pointer;align-self:flex-start;margin-top:4px">Remove</button>
+    </div>`;
+  }).join('');
+}
+
+function handleSpUpload(i, input){
+  const file = input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    state.speakers[i].photo = e.target.result;
+    renderSpeakers();
+  };
+  reader.readAsDataURL(file);
+}
+
+function refreshSpPreview(i){
+  // just re-render
+  renderSpeakers();
+}
+
+function collectSpeakers(){
+  document.querySelectorAll('.sp-card').forEach((card,i)=>{
+    const ni=card.querySelector('.sp-name-inp');
+    const oi=card.querySelector('.sp-org-inp');
+    const pi=card.querySelector('.sp-photo-inp');
+    if(ni&&state.speakers[i]){ state.speakers[i].name=ni.value; state.speakers[i].org=oi.value; if(pi.value) state.speakers[i].photo=pi.value; }
+  });
+}
+
+function addSpeaker(){
+  state.speakers.push({name:'New Speaker',org:'Organization',photo:''});
+  renderSpeakers();
+  setTimeout(()=>{ const g=document.getElementById('sp-grid'); g.lastElementChild?.scrollIntoView({behavior:'smooth',block:'center'}); },100);
+}
+
+function deleteSpeaker(i){ if(confirm('Remove this speaker?')){ state.speakers.splice(i,1); renderSpeakers(); } }
+
+/* ── PARTNERS ── */
+function renderPartners(){
+  const grid = document.getElementById('pt-grid');
+  grid.innerHTML = state.partners.map((p,i)=>{
+    const logoSrc = p.logoUrl || `https://logo.clearbit.com/${p.domain}?size=80`;
+    return `
+    <div class="pt-card">
+      <img class="pt-logo-preview" src="${logoSrc}" alt="${p.name}" onerror="this.style.display='none'">
+      <div class="pt-info">
+        <div class="pt-name">${p.name}</div>
+        <div class="pt-actions">
+          <input class="inp" style="font-size:10px;padding:6px 8px;" value="${p.logoUrl||''}" placeholder="Custom logo URL (optional)" onchange="state.partners[${i}].logoUrl=this.value">
+          <button class="ev-del" onclick="deletePartner(${i})" title="Remove">×</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function collectPartners(){
+  // Partners are collected via onchange already
+}
+
+function deletePartner(i){ if(confirm('Remove this partner?')){ state.partners.splice(i,1); renderPartners(); } }
+
+/* ── EVENTS ── */
+const TAB_COLORS = {scaling:'#6BAFE8',hidden:'#F0A090',realized:'#CCFF00'};
+const TAB_LABELS = {scaling:'The Scaling',hidden:'The Hidden',realized:'The Realized'};
+
+function renderEvents(){
+  const container = document.getElementById('ev-container');
+  container.innerHTML = ['scaling','hidden','realized'].map(tab=>`
+    <div class="ev-section">
+      <div class="ev-section-title" style="border-color:${TAB_COLORS[tab]}">${TAB_LABELS[tab]}</div>
+      <div class="ev-list" id="evlist-${tab}">
+        ${(state.events[tab]||[]).map((ev,i)=>`
+          <div class="ev-row">
+            <input class="inp" value="${ev.date}" placeholder="APR 2026" onchange="state.events['${tab}'][${i}].date=this.value">
+            <input class="inp" value="${ev.name}" placeholder="Event name" onchange="state.events['${tab}'][${i}].name=this.value">
+            <input class="inp" value="${ev.badge}" placeholder="SUMMIT" onchange="state.events['${tab}'][${i}].badge=this.value">
+            <button class="ev-del" onclick="deleteEvent('${tab}',${i})">×</button>
+          </div>`).join('')}
+      </div>
+      <button class="add-btn" onclick="addEvent('${tab}')">+ Add Event to ${TAB_LABELS[tab]}</button>
+    </div>`).join('');
+}
+
+function collectEvents(){
+  // Events collected via onchange
+}
+
+function addEvent(tab){
+  if(!state.events[tab]) state.events[tab]=[];
+  state.events[tab].unshift({date:'MON YYYY',name:'New Event Name',badge:'SUMMIT'});
+  renderEvents();
+}
+
+function deleteEvent(tab,i){ if(confirm('Delete this event?')){ state.events[tab].splice(i,1); renderEvents(); } }
+
+/* ── KEY ENTER ON LOCK ── */
+document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&document.getElementById('lock').style.display!=='none') tryLogin(); });
+</script>
+</body>
+</html>
